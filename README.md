@@ -1,26 +1,48 @@
 # SafeBoda API QA Automation
 
-## 1. What I Tested
+## 1. Overview
 
-Automated the end-to-end trip lifecycle using Python, pytest, and Requests:
+This project demonstrates API test automation for the SafeBoda QA case study using Python, pytest, and Requests. It focuses on validating the rider and driver trip lifecycle, API responses, and key business behaviors.
+
+## 2. What I Tested
+
+The automated trip lifecycle covers:
 
 - Fare estimation and trip booking by a rider.
-- Driver accepting, arriving, starting, and completing a trip.
+- Driver accepting, arriving at, starting, and completing a trip.
 - Rider rating a completed trip.
 - Sandbox data reset using the candidate key header.
 - Response status codes, required fields, and key response values.
 
-## 2. What I Skipped and Why
+The tests are intended to validate the documented API contract and identify discrepancies between expected and observed behavior.
 
-- **Negative and boundary tests:** Invalid inputs, unauthorized requests, invalid trip state transitions, and rating validation were not included in the current end-to-end flow due to time constraints.
-- **Broader API coverage:** Wallet, cancellation, and other API workflows were not covered in this test suite.
-- **Extensive data-integrity checks:** Pickup/drop-off accuracy, fare calculations, and complete status-history transitions need additional dedicated tests.
+## 3. What I Skipped and Why
 
-These are planned improvements, not confirmed passing tests.
+Due to time constraints, the current suite does not provide comprehensive coverage of all API behaviors.
 
-## 3. How to Run
+- **Negative and boundary testing:** Invalid inputs, unauthorized requests, invalid trip state transitions, and rating validation require additional tests.
+- **Broader API coverage:** Wallet, cancellation, and other API workflows are outside the scope of the trip lifecycle suite.
+- **Data-integrity validation:** Pickup/drop-off accuracy, fare calculation correctness, and complete status-transition history need dedicated assertions and tests.
 
-Prerequisites: Python 3.10+, pip, and valid sandbox credentials.
+- **High-volume load testing:** I did not send more than 600 requests per minute to the staging platform, to avoid overloading the shared environment or affecting its availability for other users. Higher-volume performance and stress testing would require an agreed test window, authorization, and appropriate monitoring.
+
+These are identified gaps and planned improvements, not confirmed passing tests.
+
+## 4. Technology Stack
+
+- Python
+- pytest
+- Requests
+- GitHub Actions for continuous integration
+
+## 5. Prerequisites
+
+- Python 3.10 or later
+- pip
+- Valid sandbox credentials
+- Access to the designated QA sandbox
+
+## 6. Setup and Execution
 
 Create and activate a virtual environment in PowerShell:
 
@@ -44,32 +66,64 @@ RIDER_TOKEN=your_rider_token
 DRIVER_TOKEN=your_driver_token
 ```
 
+Replace the placeholder credentials with valid sandbox values. Do not commit `.env` or expose credentials in logs or documentation.
+
 Run the trip lifecycle test:
 
 ```powershell
-pytest -v tests/test_trip_lifecycle.py
+python -m pytest -v tests/test_trip_lifecycle.py
 ```
 
 Run all tests:
 
 ```powershell
-pytest -v
+python -m pytest -v
 ```
 
-Ensure `.env` is excluded from version control. Run reset operations only against the designated sandbox.
+Run the suite and generate a JUnit XML report:
 
-## 4. What I Would Add With More Time
+```powershell
+python -m pytest -v --junitxml=test-results.xml
+```
+
+Use reset operations only against the designated QA sandbox.
+
+## 7. Test Results and CI
+
+Record the actual results of the latest completed test run:
+
+- Total tests: 15
+- Passed: 15
+- Failed: 0
+- Errors or skipped tests: 0
+
+The workflow runs the automated tests and uploads the JUnit XML report as an artifact. The report can be downloaded from the relevant workflow run in the repository's Actions tab.
+
+Test results should be interpreted alongside failure details. A failed assertion may indicate a product defect, an incorrect test assumption, or an environment/configuration problem.
+
+
+## 8. Future Improvements
+
+With additional time, I would prioritize:
 
 - Positive, negative, boundary, and authorization tests for individual endpoints.
-- Dedicated tests for trip status transitions, fare calculations, and response data integrity.
-- Pytest fixtures for reliable test-data setup and cleanup, including cleanup after failures.
-- Improved reporting, logging, and reusable test data.
-- CI integration to run the suite automatically on code changes.
+- Dedicated trip state-transition and fare-calculation tests.
+- Wallet balance, transaction-history, and idempotency validation.
+- Reliable test-data setup and cleanup using pytest fixtures.
+- Response schema validation and clearer diagnostic logging.
+- Broader CI reporting and regression coverage.
 
-## AI Tool Usage
+## 9. AI Tool Usage
 
-AI tools were used to help structure pytest tests, suggest API assertions, troubleshoot implementation issues, and draft documentation.
+AI tools assisted with structuring pytest tests, suggesting API assertions, troubleshooting implementation issues, and drafting documentation.
 
-AI suggestions were reviewed against the API documentation and actual responses. Some suggestions made assumptions that needed verification, including the expected HTTP status code for fare estimation and trip status values returned during lifecycle transitions. Example responses also contained potentially inconsistent pickup/drop-off values and a zero distance. These were treated as items to investigate rather than accepted as correct behavior.
+Suggestions were reviewed against the API documentation and observed responses. Some recommendations contained assumptions that required verification, including the expected fare-estimation status code and trip status values.
 
-The API specification and observed staging behavior should be used to identify and report discrepancies; AI-generated suggestions are not treated as proof that a test or API behavior is correct.
+Potential inconsistencies in sample responses were treated as investigation items rather than accepted as correct behavior. AI-generated suggestions were not considered proof that an assertion or API behavior was correct.
+
+## 10. Security
+
+- Credentials are supplied through environment variables or GitHub Secrets.
+- Secret values must not be committed to the repository.
+- Sandbox reset operations must only target the designated test environment.
+- Test logs and reports should not expose authentication tokens or other sensitive values.
