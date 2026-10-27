@@ -30,12 +30,13 @@ jobs:
 
       - name: Run API tests
         env:
+          PYTHONPATH: ${{ github.workspace }}
           API_BASE_URL: ${{ secrets.API_BASE_URL }}
           CANDIDATE_KEY: ${{ secrets.CANDIDATE_KEY }}
           RIDER_TOKEN: ${{ secrets.RIDER_TOKEN }}
           DRIVER_TOKEN: ${{ secrets.DRIVER_TOKEN }}
         run: |
-          pytest -v --junitxml=test-results.xml
+          python -m pytest -v --junitxml=test-results.xml
 
       - name: Upload test results
         if: always()
