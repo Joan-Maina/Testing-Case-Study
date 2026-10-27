@@ -24,3 +24,8 @@ def driver_token():
     if not token:
         pytest.fail("DRIVER_TOKEN is not configured")
     return token
+
+API_BASE_URL = os.getenv("API_BASE_URL")
+
+if not API_BASE_URL:
+    raise ValueError("API_BASE_URL is not configured")
