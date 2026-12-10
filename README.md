@@ -1,4 +1,4 @@
-# SafeBoda API QA Automation
+# API QA Automation
 
 ## 1. Overview
 
